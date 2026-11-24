@@ -27,12 +27,9 @@ audit or audit repair, and `docs/spec/roadmap.md` for tasks.
 - Benchmark harness checks: `sh tests/benchmark-runner.sh`.
 - Preparation comparisons and profiling: follow `docs/guides/kubernetes-benchmark.md`.
 
-Obtain explicit approval before resource-intensive runs and use `nice -n 19` for approved
-heavy work, except the Kubernetes preparation benchmark, which runs at ordinary priority.
-
-Load `architect`, `code`, and `rust-coding` for coding work. The shared skill selection
-is in `ace.toml`; personal additions remain layered through ACE. Skill availability does
-not mean the skill has been loaded.
+Load `code` for coding work. The shared skill selection is in `ace.toml`; personal
+additions remain layered through ACE. Skill availability does not mean the skill has been
+loaded.
 
 ## Look before proposing
 
@@ -100,3 +97,16 @@ else surfaces them.
 **`docs/spec/README.md` indexes every spec file — keep it current.** Read the index before
 adding a spec file, so you amend the existing doc on a subject instead of writing a second
 one. Adding, renaming, or retiring a file updates its row in the same change.
+
+## Control
+
+Applies only inside a control setup: this folder is `~/work/chakrit/hdiff` and the
+org control's folder `~/work/chakrit/control` exists on this machine. If either is not
+true, ignore this section; it belongs to another person's agent setup.
+
+Inside the setup, you are `ga42:chakrit:hdiff`, a project control under
+`ga42:chakrit:control`. Your standing grant (this `## Control` section in full: session
+start, rule entries, rulings, ports, processes) lives in engram project
+`ga42-chakrit-hdiff`, topic key `control/grant`. At session start and after a clear
+or compaction, load it in full (`mem_search` the key, then `mem_get_observation` by ID)
+and follow it before anything else.
