@@ -181,6 +181,32 @@ Verdict: **GO**, on the same conditions.
   when present, and bindings that no longer export bundled queries.
 - **Advisories:** OSV returned none for the 9 crate versions.
 
+### Starter grammars, batch D
+
+Audit date: 2026-11-29, by the batch A method. Covers asm (`RubixDev`), cmake (`uyha`),
+elixir (`elixir-lang`), erlang (`WhatsApp`), gleam (`gleam-lang`), kotlin (`fwcd`),
+powershell (`airbus-cert`), proto (`coder3101`), r (`r-lib`), sql (`derekstride`,
+crate `tree-sitter-sequel`) and zsh (`georgeharker`), each the repository
+nvim-treesitter names. Verdict: **GO**, on the same conditions.
+
+- **Provenance:** each pinned commit is the tip of the default branch or an ancestor of
+  it, except sql's, which is on the `gh-pages` branch that nvim-treesitter names and
+  where that repository publishes its generated parser.
+- **Build path:** each build script compiles only its `src/` parser and scanner through
+  cc, plus `rerun-if-changed` and query `cfg` lines and the WASM-only branch.
+- **Compiled C:** generated parsers include only `tree_sitter/parser.h` and call no
+  listed libc function; scanners matched no capability pattern (one scanner's
+  `scan_raw_string_open` is a function name).
+- **Binaries:** none; kotlin's opaque files are two PNG images and five test-corpus
+  files.
+- **Published crates:** checksums matched the index. kotlin 0.4.0 is not published on
+  crates.io, so its source was audited without a published comparison. cmake, erlang,
+  powershell, r and zsh match their submodule file for file. asm, elixir and proto differ
+  only in grammar sources, generated parsers and headers; gleam adds a doc-comment token
+  to its scanner and the standard build script; sql guards a `free` in its scanner and
+  adds the WASM branch and query `cfg` lines.
+- **Advisories:** OSV returned none for the 11 crate versions.
+
 ## Sources
 
 - [Tree-sitter Rust bindings](https://github.com/tree-sitter/tree-sitter/tree/master/lib/binding_rust)

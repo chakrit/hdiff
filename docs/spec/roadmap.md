@@ -163,8 +163,10 @@ implementation remains unapproved.
      - [x] Go compiled in as a Cargo path dependency; clean build time measured.
      - [x] The highlighter thread, in-place syntax replacement, and capture fold; Go end
        to end.
-     - [ ] The remaining starter languages in batches, with build time and binary size
-       per batch.
+     - [x] The remaining starter languages in batches, with build time and binary size
+       per batch: 39 grammars compiled in; clean release build on a Mac worker 24.4 s
+       to 40.2 s and binary 4.12 MB to 88.00 MB across four batches. The rest stay
+       scanner-only per [technology direction](architecture.md#technology-direction).
      - [ ] `first-frame` and `loading` within targets with the pass on; a diagnostic
        for hunk-to-restyle latency; Kubernetes retired instructions for the first pass
        unchanged.

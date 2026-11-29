@@ -115,3 +115,47 @@
 	path = vendor/tree-sitter-zig
 	url = https://github.com/tree-sitter-grammars/tree-sitter-zig
 	shallow = true
+[submodule "vendor/tree-sitter-asm"]
+	path = vendor/tree-sitter-asm
+	url = https://github.com/RubixDev/tree-sitter-asm
+	shallow = true
+[submodule "vendor/tree-sitter-cmake"]
+	path = vendor/tree-sitter-cmake
+	url = https://github.com/uyha/tree-sitter-cmake
+	shallow = true
+[submodule "vendor/tree-sitter-elixir"]
+	path = vendor/tree-sitter-elixir
+	url = https://github.com/elixir-lang/tree-sitter-elixir
+	shallow = true
+[submodule "vendor/tree-sitter-erlang"]
+	path = vendor/tree-sitter-erlang
+	url = https://github.com/WhatsApp/tree-sitter-erlang
+	shallow = true
+[submodule "vendor/tree-sitter-gleam"]
+	path = vendor/tree-sitter-gleam
+	url = https://github.com/gleam-lang/tree-sitter-gleam
+	shallow = true
+[submodule "vendor/tree-sitter-kotlin"]
+	path = vendor/tree-sitter-kotlin
+	url = https://github.com/fwcd/tree-sitter-kotlin
+	shallow = true
+[submodule "vendor/tree-sitter-powershell"]
+	path = vendor/tree-sitter-powershell
+	url = https://github.com/airbus-cert/tree-sitter-powershell
+	shallow = true
+[submodule "vendor/tree-sitter-proto"]
+	path = vendor/tree-sitter-proto
+	url = https://github.com/coder3101/tree-sitter-proto
+	shallow = true
+[submodule "vendor/tree-sitter-r"]
+	path = vendor/tree-sitter-r
+	url = https://github.com/r-lib/tree-sitter-r
+	shallow = true
+[submodule "vendor/tree-sitter-sql"]
+	path = vendor/tree-sitter-sql
+	url = https://github.com/derekstride/tree-sitter-sql
+	shallow = true
+[submodule "vendor/tree-sitter-zsh"]
+	path = vendor/tree-sitter-zsh
+	url = https://github.com/georgeharker/tree-sitter-zsh
+	shallow = true
