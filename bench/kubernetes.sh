@@ -440,11 +440,12 @@ done
 
 repo_root=$(CDPATH='' cd "$(dirname "$0")/.." && pwd)
 runner_path="$repo_root/bench/kubernetes.sh"
-benchmark_root="$repo_root/.ace/bench/kubernetes"
-checkout="$benchmark_root/checkout"
+results_root="$repo_root/bench/results/kubernetes"
+cache_root="${XDG_CACHE_HOME:-$HOME/.cache}/hdiff-bench"
+checkout="$cache_root/kubernetes"
 baseline_commit=$(git -C "$repo_root" rev-parse --verify HEAD)
 run_id=$(date -u '+%Y%m%dT%H%M%SZ')-$baseline_commit-$$
-run_root="$benchmark_root/runs/$run_id"
+run_root="$results_root/runs/$run_id"
 mkdir -p "$run_root"
 trap finish 0
 trap 'exit 130' INT
@@ -504,12 +505,11 @@ fi
 [ "$mode" != profile ] || [ -x "$sample_command" ] || fail "missing executable: $sample_command"
 
 if [ ! -d "$checkout/.git" ]; then
-    mkdir -p "$benchmark_root"
     git clone "$kubernetes_remote" "$checkout"
 fi
 
 git -C "$checkout" cat-file -e "$kubernetes_commit^{commit}"
-baseline_root="$benchmark_root/hdiff-baselines/$baseline_commit"
+baseline_root="$repo_root/target/hdiff-baselines/$baseline_commit"
 baseline_checkout="$baseline_root/source"
 baseline_target="$baseline_root/target"
 baseline_binary="$run_root/baseline-hdiff"
@@ -799,5 +799,5 @@ EOF
 done
 
 if [ "$mode" = compare ]; then
-    sed -n '/^summary /p' "$results" >> "$benchmark_root/results.txt"
+    sed -n '/^summary /p' "$results" >> "$results_root/results.txt"
 fi

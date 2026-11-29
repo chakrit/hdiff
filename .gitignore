@@ -28,6 +28,7 @@ ace.local.toml
 # end ACE
 
 .ace/
+/bench/results
 
 
 # Added by cargo

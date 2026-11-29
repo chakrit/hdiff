@@ -55,6 +55,6 @@ in `tests/fixtures/`; build small patches inline in the test module.
 Timing is measured with `hdiff --bench <driver>`, not with tests. Run
 `bench/fixtures.sh` to build the release binary and run every driver over the repository
 fixtures and the generated 1,024-hunk movement workload. Raw output and a summary go to
-`.ace/bench/fixtures/`. The driver contracts and targets are in
+`bench/results/fixtures/`. The driver contracts and targets are in
 [`docs/spec/performance.md`](../spec/performance.md). For preparation comparisons, see
 the [Kubernetes benchmark guide](kubernetes-benchmark.md).

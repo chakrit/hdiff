@@ -54,9 +54,10 @@ scripts, and Rust source so the candidate digest covers every file used by the b
 Read the [measurement model](../spec/performance.md#measurement-model) for paired
 acceptance, supporting metrics, and legacy-output handling.
 
-Find generated patches, worktrees, source diffs, raw timings, result lines, and provenance
-in `.ace/bench/kubernetes/`. Use run IDs to connect summaries to raw files, including
-evidence retained from failed runs.
+Find generated patches, source diffs, raw timings, result lines, and provenance in
+`bench/results/kubernetes/`; the Kubernetes checkout is in `~/.cache/hdiff-bench/` and
+the baseline worktrees in `target/hdiff-baselines/`. Use run IDs to connect summaries to
+raw files, including evidence retained from failed runs.
 
 Benchmarks run on a shared work machine, so read retired instructions first; wall-clock
 time and cycles are not fully reliable. Start with `7/8` to check the setup, then run all
@@ -73,7 +74,7 @@ sh tests/benchmark-runner.sh
 The isolated fixtures exercise measurement arithmetic, output validation, provenance,
 input mutation, failed work, and sampling outcomes.
 
-Keep optimization summaries in `.ace/bench/kubernetes/results.txt` with their raw
+Keep optimization summaries in `bench/results/kubernetes/results.txt` with their raw
 measurements and provenance. Report the measured retired-instruction saving first, then
 cycle and preparation-time savings, from those records. Instrumentation overhead and
 diagnostic profiles retain their actual verdicts separately from accepted optimizations.

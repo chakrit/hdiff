@@ -155,10 +155,13 @@ The reference machine is `gz44`, an M1 Mac.
 Scripts build the release binary and drive `--bench` from outside.
 
 - `bench/kubernetes.sh` measures and compares preparation on the Kubernetes corpus and
-  writes to `.ace/bench/kubernetes/`.
+  writes to `bench/results/kubernetes/`.
 - `bench/fixtures.sh` runs every driver over the repository fixtures and the generated
   1,024-hunk movement workload and writes raw output and a summary to
-  `.ace/bench/fixtures/`.
+  `bench/results/fixtures/`.
+
+`bench/results/` is ignored by Git and kept in the repository checkout on ga42. Each run
+on a Dagu worker copies its results back there.
 
 ## Measurement model
 
@@ -415,10 +418,11 @@ commit. The benchmark streams only Go changes from three historical ranges endin
 commit.
 
 The reproducible corpus is Kubernetes v1.32.0. `bench/kubernetes.sh` owns its checkout
-below `.ace/bench/kubernetes/`, builds the current hdiff commit in a cached linked
-worktree and the dirty candidate at ordinary scheduler priority, and appends raw samples
-and summaries to `.ace/bench/kubernetes/results.txt`. Benchmark commands are never
-de-prioritized. Each result identifies both measured hdiff states.
+in `hdiff-bench/kubernetes/` under the user cache directory (`$XDG_CACHE_HOME`, else
+`~/.cache`) of the machine it runs on, builds the current hdiff commit in a cached linked
+worktree under `target/` and the dirty candidate at ordinary scheduler priority, and
+appends raw samples and summaries to `bench/results/kubernetes/results.txt`. Benchmark
+commands are never de-prioritized. Each result identifies both measured hdiff states.
 
 Let `D` be the number of first-parent edges from the repository root to the pinned commit.
 The three base commits are at first-parent indices `floor(D * 7 / 8)`,
@@ -432,8 +436,8 @@ terminal session.
 ## Optimization investigation record
 
 Completed and rejected investigations are retained below. Raw measurements and source
-provenance remain under `.ace/bench/kubernetes/`; the earlier measurement record is
-preserved in `.ace/spec-cleanup-performance-before.md`.
+provenance remain under `bench/results/kubernetes/`; the earlier measurement record is
+preserved in `.ace/spec-cleanup-performance-before.md` in gz44's checkout.
 
 ### Completed and rejected investigations
 

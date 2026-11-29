@@ -2,8 +2,8 @@
 set -eu
 
 repo=$(CDPATH='' cd "$(dirname "$0")/.." && pwd)
-mkdir -p "$repo/.ace/bench/runner-tests"
-suite=$(mktemp -d "$repo/.ace/bench/runner-tests/run.XXXXXX")
+mkdir -p "$repo/target/runner-tests"
+suite=$(mktemp -d "$repo/target/runner-tests/run.XXXXXX")
 mkdir -p "$suite/tools"
 
 cat > "$suite/tools/git" <<'EOF'
@@ -124,7 +124,7 @@ case "$FAKE_CASE" in
     late-failure) [ "$(wc -l < "$FAKE_ROOT/executions.txt")" -le 10 ] || exit 9 ;;
     source-change) touch "$FAKE_ROOT/source-changed" ;;
     corpus-change)
-        for patch in "$FAKE_ROOT/.ace/bench/kubernetes/runs/"*/7-8.patch; do
+        for patch in "$FAKE_ROOT/bench/results/kubernetes/runs/"*/7-8.patch; do
             printf 'other\n' > "$patch"
         done
         ;;
@@ -175,6 +175,7 @@ run_case() {
     [ "$case_name" != late-failure ] || set --
     [ "$mode" = compare ] || set -- "$@" --mode "$mode"
     if FAKE_ROOT="$fixture" FAKE_CASE="$case_name" FAKE_CLEAN="$clean" \
+        XDG_CACHE_HOME="$fixture/cache" \
         PATH="$suite/tools:$PATH" HDIFF_TIME_COMMAND="$suite/tools/time" \
         HDIFF_SAMPLE_COMMAND="$suite/tools/sample" \
         sh "$fixture/bench/kubernetes.sh" "$@" \
@@ -203,6 +204,14 @@ assert_contains "$fixture/output.txt" 'verdict=improved'
 assert_contains "$fixture/output.txt" 'instruction_saving=20'
 assert_contains "$fixture/output.txt" 'cycle_saving=20'
 assert_contains "$fixture/builds.txt" '\+stable build --release --locked'
+[ -d "$fixture/cache/hdiff-bench/kubernetes/.git" ] || {
+    printf 'FAIL: the Kubernetes corpus must be cloned into the user cache\n' >&2
+    exit 1
+}
+[ -f "$fixture/bench/results/kubernetes/results.txt" ] || {
+    printf 'FAIL: summaries must be kept in bench/results\n' >&2
+    exit 1
+}
 [ "$(wc -l < "$fixture/executions.txt")" -eq 10 ]
 expected='baseline --bench prepare
 candidate --bench prepare
@@ -231,7 +240,7 @@ assert_contains "$fixture/output.txt" 'ready_saving_ns=unavailable'
 for case_name in malformed invalid-total mismatch failed build-failure duplicate-timing measured-failure; do
     run_case "$case_name" compare no
     [ "$case_status" -ne 0 ] || { printf 'FAIL: accepted %s\n' "$case_name"; exit 1; }
-    for run in "$fixture/.ace/bench/kubernetes/runs/"*; do
+    for run in "$fixture/bench/results/kubernetes/runs/"*; do
         assert_contains "$run/status.txt" 'status=failed'
         [ -f "$run/provenance.txt" ]
         if [ -f "$run/results.txt" ] && rg -q '^summary ' "$run/results.txt"; then
@@ -243,15 +252,15 @@ done
 for case_name in source-change corpus-change runner-change; do
     run_case "$case_name" measure yes
     [ "$case_status" -ne 0 ] || { printf 'FAIL: accepted %s\n' "$case_name"; exit 1; }
-    for run in "$fixture/.ace/bench/kubernetes/runs/"*; do
+    for run in "$fixture/bench/results/kubernetes/runs/"*; do
         assert_contains "$run/status.txt" 'status=failed'
     done
 done
 
 run_case late-failure compare no
 [ "$case_status" -ne 0 ] || { printf 'FAIL: accepted late failure\n'; exit 1; }
-if [ -f "$fixture/.ace/bench/kubernetes/results.txt" ]; then
-    if rg -q '^summary ' "$fixture/.ace/bench/kubernetes/results.txt"; then
+if [ -f "$fixture/bench/results/kubernetes/results.txt" ]; then
+    if rg -q '^summary ' "$fixture/bench/results/kubernetes/results.txt"; then
         printf 'FAIL: incomplete run published global summaries\n'; exit 1
     fi
 fi
@@ -259,7 +268,7 @@ fi
 run_case measure measure yes
 [ "$case_status" -eq 0 ] || { cat "$fixture/output.txt"; exit 1; }
 [ "$(wc -l < "$fixture/executions.txt")" -eq 5 ]
-for run in "$fixture/.ace/bench/kubernetes/runs/"*; do
+for run in "$fixture/bench/results/kubernetes/runs/"*; do
     assert_contains "$run/status.txt" 'status=complete'
     for key in run_id runner_sha256 candidate_binary_sha256 corpus_sha256 toolchain; do
         assert_contains "$run/provenance.txt" "$key="
@@ -271,13 +280,13 @@ done
 
 run_case invalid-stages profile yes
 [ "$case_status" -ne 0 ] || { printf 'FAIL: accepted invalid stage partition\n'; exit 1; }
-for run in "$fixture/.ace/bench/kubernetes/runs/"*; do
+for run in "$fixture/bench/results/kubernetes/runs/"*; do
     assert_contains "$run/status.txt" 'status=failed'
 done
 
 run_case profile profile yes
 [ "$case_status" -eq 0 ] || { cat "$fixture/output.txt"; exit 1; }
-for run in "$fixture/.ace/bench/kubernetes/runs/"*; do
+for run in "$fixture/bench/results/kubernetes/runs/"*; do
     assert_contains "$run/7-8.profile.txt" '^profile version=1$'
     assert_contains "$run/7-8.sampling.txt" 'coverage=partial'
     assert_contains "$run/7-8.sampling.txt" 'sample_status=0'
@@ -289,13 +298,13 @@ for run in "$fixture/.ace/bench/kubernetes/runs/"*; do
 done
 run_case sample-failure profile yes
 [ "$case_status" -eq 0 ] || { cat "$fixture/output.txt"; exit 1; }
-for run in "$fixture/.ace/bench/kubernetes/runs/"*; do
+for run in "$fixture/bench/results/kubernetes/runs/"*; do
     assert_contains "$run/7-8.sampling.txt" 'sample_status=7'
     assert_contains "$run/7-8.sampling.txt" 'stacks=unavailable'
 done
 run_case empty-stacks profile yes
 [ "$case_status" -eq 0 ] || { cat "$fixture/output.txt"; exit 1; }
-for run in "$fixture/.ace/bench/kubernetes/runs/"*; do
+for run in "$fixture/bench/results/kubernetes/runs/"*; do
     assert_contains "$run/7-8.sampling.txt" 'sample_status=0'
     assert_contains "$run/7-8.sampling.txt" 'stacks=empty'
 done

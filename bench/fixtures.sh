@@ -59,7 +59,7 @@ worst_wait_ns() {
 
 repo_root=$(CDPATH='' cd "$(dirname "$0")/.." && pwd)
 run_id=$(date -u '+%Y%m%dT%H%M%SZ')-$(git -C "$repo_root" rev-parse --short HEAD)-$$
-run_root="$repo_root/.ace/bench/fixtures/$run_id"
+run_root="$repo_root/bench/results/fixtures/$run_id"
 binary="$repo_root/target/release/hdiff"
 summary="$run_root/summary.txt"
 

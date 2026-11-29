@@ -18,7 +18,7 @@ Track project tasks in this repository's Markdown. This roadmap owns the backlog
   vertical / stacked layout cycling, aligned change rows, character detail, adjustable
   context, and synchronized bounded horizontal movement.
 - Preparation measurement, profiling, and reproducible comparisons. Raw optimization
-  results and provenance are in `.ace/bench/kubernetes/` in gz44's checkout.
+  results and provenance are in `bench/results/kubernetes/`.
 - User-level Git diff-pager installation with configuration backup, `--help`, and
   `--version`.
 - Silent zero-byte viewer input and producer-independent surrounding text, including
