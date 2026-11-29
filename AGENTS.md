@@ -43,9 +43,9 @@ the user's words before arguing from it, and treat an untraced rule as a proposa
 ## Git checkpoints
 
 Commit coherent, completed slices autonomously after completing the checks required for
-that work. Do not ask for permission to make a local commit. A local commit does not
-authorize pushing, publishing, merging, releasing, deploying, or any other change to
-shared or external state; each requires separate user authorization.
+that work, and push them to `gh`. Do not ask for permission to commit or push; nothing
+deploys on push. A force-push, merging, publishing, releasing, deploying, or any other
+change to shared or external state still requires separate user authorization.
 
 This project's AI coding environment is managed by
 [ACE](https://github.com/ace-rs/ace). Run `ace` to start a coding session.
