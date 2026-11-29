@@ -266,6 +266,11 @@ impl PageRows {
         self.line_indices().zip(&self.lines)
     }
 
+    /// How many lines the page has.
+    pub fn line_count(&self) -> usize {
+        self.lines.len()
+    }
+
     /// Lines that show a record's payload; a no-newline marker is part of its record.
     pub fn record_count(&self) -> usize {
         self.lines

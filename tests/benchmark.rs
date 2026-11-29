@@ -308,9 +308,9 @@ fn first_frame_reports_the_time_to_the_first_frame() {
 }
 
 /// docs/spec/performance.md#loading: a summary, then one record per key answered while
-/// files arrived and one per update shown.
+/// files arrived, one per update shown, and one per hunk the second pass re-colored.
 #[test]
-fn loading_reports_each_key_and_update_wait() {
+fn loading_reports_each_key_update_and_restyle_wait() {
     let text = success_output(&run_bench("loading", &PATCH.repeat(3)));
     let records = records_of(&text);
 
@@ -319,6 +319,13 @@ fn loading_reports_each_key_and_update_wait() {
     };
     let count = |kind| samples.iter().filter(|record| record.kind == kind).count();
     assert_eq!(summary.kind, "loading", "{text}");
+    assert_eq!(summary.integer("version"), 2, "{text}");
+    assert_eq!(
+        count("restyle_frame") as u128,
+        summary.integer("restyles"),
+        "{text}"
+    );
+    assert_eq!(summary.integer("restyles"), 3, "{text}");
     assert_eq!(
         count("loading_key") as u128,
         summary.integer("keys"),

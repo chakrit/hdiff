@@ -10,7 +10,6 @@ use crossterm::event::{self, Event as TerminalEvent};
 use ratatui::{Terminal, backend::Backend, layout::Size};
 
 use crate::{
-    file_tree::Arrival,
     highlighter::Restyled,
     loading::{Loaded, Message},
     navigation::{Navigation, Step},
@@ -115,12 +114,13 @@ impl Tui {
                         }
                     }
                     Message::Loaded(Loaded::Arrived(update)) => {
-                        observer.answered(Answered::Arrived(update.arrival()));
+                        observer.answered(Answered::Arrived(&update));
                         arrived.push(update);
                     }
                     Message::Loaded(Loaded::Failed(error)) => {
-                        observer.answered(Answered::Arrived(Arrival::Ended));
-                        arrived.push(Arrived::Ended(PreparedPage::empty()));
+                        let ended = Arrived::Ended(PreparedPage::empty());
+                        observer.answered(Answered::Arrived(&ended));
+                        arrived.push(ended);
                         input_failure = Some(error);
                     }
                     Message::Loaded(Loaded::NoFiles(_)) => {
@@ -128,7 +128,7 @@ impl Tui {
                     }
                     Message::Restyled(restyled) => {
                         self.load(mem::take(&mut arrived));
-                        observer.answered(Answered::Restyled);
+                        observer.answered(Answered::Restyled(&restyled));
                         self.restyle(restyled);
                     }
                 }
@@ -192,17 +192,17 @@ impl Tui {
 /// What a run tells its observer.
 pub trait RunObserver {
     /// The run answered a message.
-    fn answered(&mut self, answered: Answered);
+    fn answered(&mut self, answered: Answered<'_>);
     /// The run wrote a frame, which shows every message answered before it.
     fn drew(&mut self);
 }
 
 /// A message a run answered: a terminal event, an update from the worker, or lines the
 /// highlighter re-colored.
-pub enum Answered {
+pub enum Answered<'a> {
     Terminal,
-    Arrived(Arrival),
-    Restyled,
+    Arrived(&'a Arrived),
+    Restyled(&'a Restyled),
 }
 
 /// A run observer that records nothing, for interactive sessions.
@@ -210,7 +210,7 @@ struct Unwatched;
 
 impl RunObserver for Unwatched {
     #[inline]
-    fn answered(&mut self, _: Answered) {}
+    fn answered(&mut self, _: Answered<'_>) {}
 
     #[inline]
     fn drew(&mut self) {}
@@ -317,8 +317,10 @@ mod tests {
     struct HeardEnd(bool);
 
     impl RunObserver for HeardEnd {
-        fn answered(&mut self, answered: Answered) {
-            if let Answered::Arrived(Arrival::Ended) = answered {
+        fn answered(&mut self, answered: Answered<'_>) {
+            if let Answered::Arrived(update) = answered
+                && update.arrival() == Arrival::Ended
+            {
                 self.0 = true;
             }
         }

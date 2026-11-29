@@ -118,18 +118,23 @@ first_frame version=1 ns=N files=N
 ### `loading`
 
 `loading` opens the viewer on the input while a key thread presses `j` every millisecond
-until the input ends. It reports a summary, then one line per key answered while files
-were still arriving, from the key's send to the frame that answered it, and one line per
-update from the worker, from its arrival on the main thread to the frame that showed it:
+until the input ends, and runs until the highlighter has re-colored every hunk. It reports
+a summary, then one line per key answered while files were still arriving, from the key's
+send to the frame that answered it; one line per update from the worker, from its arrival
+on the main thread to the frame that showed it; and one line per hunk the second pass
+re-colored, from the arrival of the update holding the hunk to the frame that showed its
+new colors:
 
 ```text
-loading version=1 keys=N updates=N
+loading version=2 keys=N updates=N restyles=N
 loading_key wait_ns=N
 update_frame wait_ns=N
+restyle_frame wait_ns=N
 ```
 
 An update's wait starts when the main thread takes it from the channel, so time it spent
-queued behind earlier messages is outside it.
+queued behind earlier messages is outside it. A restyle's wait starts at the same point
+for the update that held its hunk; it is a diagnostic with no target.
 
 ## Targets
 
@@ -144,11 +149,14 @@ Targets are recorded here and reviewed from script output. Tests never assert ti
 | (`loading` updates)                               |                                 |
 | `movement` step, worst case                       | 1 ms                            |
 | Total preparation time                            | no target; a diagnostic only    |
+| A hunk's arrival to its restyled frame written    | no target; a diagnostic only    |
+| (`loading` restyles)                              |                                 |
 
 Each clock stops when hdiff has written the frame; the terminal emulator's own latency is
 outside it. Retired instructions along the same path remain the primary comparison metric.
 
-The reference machine is `gz44`, an M1 Mac.
+The reference machine is the Mac Dagu worker that ran the measurement; each run records
+its host name.
 
 ## Measurement scripts
 

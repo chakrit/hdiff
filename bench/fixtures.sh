@@ -68,7 +68,7 @@ cargo build --release --locked --manifest-path "$repo_root/Cargo.toml"
 [ -x "$binary" ] || fail "missing release binary: $binary"
 movement_workload > "$run_root/movement-$movement_hunks.patch"
 
-printf 'run_id=%s binary=%s\n' "$run_id" "$binary" > "$summary"
+printf 'run_id=%s host=%s binary=%s\n' "$run_id" "$(hostname -s)" "$binary" > "$summary"
 for fixture in "$repo_root"/tests/fixtures/*.patch "$run_root/movement-$movement_hunks.patch"; do
     name=$(basename "$fixture" .patch)
     for driver in $drivers; do
@@ -81,9 +81,10 @@ for fixture in "$repo_root"/tests/fixtures/*.patch "$run_root/movement-$movement
         "$(preparation_ns "$run_root/$name.prepare.txt")" \
         "$(worst_step_ns "$run_root/$name.movement.txt")" \
         "$(first_frame_ns "$run_root/$name.first-frame.txt")" >> "$summary"
-    printf ' loading_worst_key_ns=%s loading_worst_update_ns=%s\n' \
+    printf ' loading_worst_key_ns=%s loading_worst_update_ns=%s loading_worst_restyle_ns=%s\n' \
         "$(worst_wait_ns "$run_root/$name.loading.txt" loading_key)" \
-        "$(worst_wait_ns "$run_root/$name.loading.txt" update_frame)" >> "$summary"
+        "$(worst_wait_ns "$run_root/$name.loading.txt" update_frame)" \
+        "$(worst_wait_ns "$run_root/$name.loading.txt" restyle_frame)" >> "$summary"
 done
 
 cat "$summary"

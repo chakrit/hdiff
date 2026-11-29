@@ -240,6 +240,26 @@ impl Arrived {
             Self::Whole(_) | Self::Opened(_) | Self::Grew(_) | Self::Closed { .. } => Arrival::More,
         }
     }
+
+    /// Where this update's lines land among the pages, and how many there are.
+    pub fn placement(&self) -> Placement {
+        match self {
+            Self::Whole(file) | Self::Opened(file) => {
+                Placement::NewPage(file.page.rows().line_count())
+            }
+            Self::Grew(part) | Self::Closed { part, .. } | Self::Ended(part) => {
+                Placement::LastPage(part.rows().line_count())
+            }
+        }
+    }
+}
+
+/// Where an update's lines land: this many lines as a new page, or this many after the
+/// last page's lines.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Placement {
+    NewPage(usize),
+    LastPage(usize),
 }
 
 /// The file list of `pages`, in input order.
@@ -263,6 +283,11 @@ impl PageIndex {
     /// The page of the file at `position` in input order.
     pub const fn at(position: usize) -> Self {
         Self(position)
+    }
+
+    /// The page's position in input order.
+    pub const fn get(self) -> usize {
+        self.0
     }
 }
 
