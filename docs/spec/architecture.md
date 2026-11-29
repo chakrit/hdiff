@@ -558,19 +558,24 @@ applies their colors. Each grammar is a Cargo path dependency on its `vendor/`
 submodule, built by the grammar's own Rust bindings. Built-in
 defaults need no configuration; advanced users can configure Tree-sitter highlighting
 afterwards through hdiff's own config.
-nvim-treesitter is the source of the Tree-sitter language list. A maintainer-run Neovim
-generator (`nvim --headless -l`) writes the file-type mapping, each grammar's source
-location, and the translated highlight queries into the repository; building and running
-hdiff need no Neovim. Grammar sources and nvim-treesitter are Git submodules directly
-under `vendor/`, named by repository, each grammar pinned at nvim-treesitter's revision.
+nvim-treesitter is the source of the Tree-sitter language list. Two maintainer-run Neovim
+scripts (`nvim --headless -l`) maintain the language data: a fetch script pins each
+grammar's submodule with single-commit fetches, and a generator, which runs no Git,
+writes the file-type mapping, each grammar's source location, and the translated
+highlight queries into the repository; building and running hdiff need no Neovim. Grammar
+sources and nvim-treesitter are Git submodules directly under `vendor/`, named by
+repository, each grammar pinned at nvim-treesitter's revision.
 The starter set compiled into hdiff is the mainstream languages below that
-nvim-treesitter carries. The generated table is hdiff's only language selection: a path
+nvim-treesitter carries with a committed parser and Rust bindings that export a
+`LANGUAGE` or `LANGUAGE_<NAME>` constant and do not depend on the `tree-sitter` crate
+themselves. The generated table is hdiff's only language selection: a path
 maps to a file type, which names both the scanner table and the compiled grammar.
 Selection follows Neovim's order: whole file name, name patterns with non-negative
 priority, extension, then the remaining name patterns. Only name patterns that are a
 literal at the name's start, end, or anywhere are kept. The generator's own entries win
 over Neovim's: fixed file types for names Neovim detects by content, names Neovim selects
 only by full path or does not know, and names whose mainstream language hdiff prefers.
+The generator drops `#set!` directives from the translated queries.
 Tree-sitter captures fold by prefix onto hdiff's syntax classes; overlaps resolve
 innermost first, then the later pattern.
 The mainstream languages are Go, Rust, C, JavaScript, Python, Java, C++, C#, Kotlin,

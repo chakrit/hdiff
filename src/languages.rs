@@ -110,6 +110,40 @@ mod tests {
         assert_eq!(file_type("notes.hdiff-unknown"), None);
     }
 
+    /// The starter set's file types whose grammar hdiff compiles in; the rest keep the
+    /// scanner's colors. Rules: docs/spec/architecture.md#technology-direction.
+    #[test]
+    fn compiles_a_grammar_for_every_starter_file_type() {
+        let starter = [
+            "c",
+            "cpp",
+            "cs",
+            "css",
+            "go",
+            "html",
+            "java",
+            "javascript",
+            "javascriptreact",
+            "json",
+            "python",
+            "ruby",
+            "rust",
+            "scala",
+            "sh",
+        ];
+
+        let missing: Vec<_> = starter
+            .into_iter()
+            .filter(|file_type| {
+                !GRAMMARS
+                    .iter()
+                    .any(|grammar| grammar.file_types.contains(file_type))
+            })
+            .collect();
+
+        assert!(missing.is_empty(), "no compiled grammar for {missing:?}");
+    }
+
     #[test]
     fn every_highlight_query_compiles_against_its_grammar() {
         for grammar in GRAMMARS {

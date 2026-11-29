@@ -102,6 +102,37 @@ builds pass `--locked`, and each grammar submodule stays at its pinned commit.
 - Not verified: cc's changes line by line, `unsafe` soundness, tag signatures, and the
   `vendor/nvim-treesitter` submodule, which the build never reads.
 
+### Starter grammars, batch A
+
+Audit date: 2026-11-29, static, standard depth for the build and runtime paths. Covers
+the path dependencies and submodules for bash, c, c-sharp, cpp, css, html, java,
+javascript, json, python, ruby, rust and scala, each at nvim-treesitter's pinned commit.
+`Cargo.lock` gained only these 13 path crates; no registry crate was added or changed.
+Verdict: **GO**, on the same conditions as the Go grammar above.
+
+- **Provenance:** every submodule is in the official `tree-sitter` GitHub organization,
+  and its pinned commit is the tip of `master` or an ancestor of it.
+- **Build path:** each `bindings/rust/build.rs` only compiles `src/parser.c` and any
+  `src/scanner.c` through cc, prints `rerun-if-changed` and query `cfg` lines, and adds
+  WASM headers only for `wasm32-unknown-unknown`. None runs processes, reads the network
+  or writes outside cc's output.
+- **Compiled C:** every `parser.c` includes only `tree_sitter/parser.h`. The scanners
+  include only the C standard headers and their own `tree_sitter/` headers. A scan for
+  sockets, process execution, dynamic loading, memory protection, environment reads and
+  file access found only comments and field names. Scala's `fprintf(stderr, ...)` logging
+  compiles only under its commented-out `DEBUG` define.
+- **Binaries:** no tracked file is an object, library, executable or WASM blob.
+- **Published crates:** each crates.io crate of the manifest's version matched the index
+  checksum. Every file the crate ships matches its submodule except in four submodules
+  newer than their release. cpp differs in its generated parser, the ABI-15
+  `tree_sitter/` headers and its bundled query, which hdiff does not read; json in its
+  grammar source and generated parser; ruby in the WASM branch and a heredoc
+  serialization bounds fix; scala only in `src/parser.c`. Those differences were
+  capability-scanned but not read line by line.
+- **Advisories:** OSV returned none for the 13 crate versions.
+- **Not verified:** generated parser tables line by line, `unsafe` soundness, and tag
+  signatures.
+
 ## Sources
 
 - [Tree-sitter Rust bindings](https://github.com/tree-sitter/tree-sitter/tree/master/lib/binding_rust)

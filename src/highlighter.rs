@@ -396,10 +396,9 @@ mod tests {
     /// sides select different file types, and a side without a grammar keeps its colors.
     #[test]
     fn leaves_context_of_different_file_types_and_sides_without_a_grammar() {
-        let [hunk] =
-            hunks("--- a/main.go\n+++ b/main.rs\n@@ -1,2 +1,2 @@\n-x := 1\n+let y = 1;\n kept\n")
-                .try_into()
-                .unwrap_or_else(|_| panic!("one hunk"));
+        let [hunk] = hunks("--- a/main.go\n+++ b/notes.txt\n@@ -1,2 +1,2 @@\n-x := 1\n+y\n kept\n")
+            .try_into()
+            .unwrap_or_else(|_| panic!("one hunk"));
 
         let restyled = Highlighter::default().restyle(&hunk);
 

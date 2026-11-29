@@ -1,15 +1,15 @@
--- Generates hdiff's language data from Neovim's filetype tables and the nvim-treesitter
--- submodule: `file_types.rs`, `grammars.rs` and `queries/<grammar>.scm` beside this script.
--- Run by a maintainer from the repository root; building and running hdiff need no Neovim:
+-- Generates hdiff's language data from Neovim's filetype tables, the nvim-treesitter
+-- submodule and the grammar sources `fetch.lua` pinned under `vendor/`: `file_types.rs`,
+-- `grammars.rs` and `queries/<grammar>.scm` beside this script. It reads files only and
+-- runs no Git, so it also runs on a copy of the repository. Run by a maintainer from the
+-- repository root after `fetch.lua`; building and running hdiff need no Neovim:
 --
 --   nvim --clean --headless -l src/languages/generate.lua
 --
--- It also moves each grammar submodule under `vendor/` to nvim-treesitter's pinned
--- revision, and prints a report of everything it dropped or could not resolve.
+-- It prints a report of everything it dropped or could not resolve.
 -- Rules: docs/spec/architecture.md#technology-direction.
 
--- The nvim-treesitter grammars compiled into hdiff.
-local STARTER = { 'go' }
+local starter = dofile('src/languages/starter.lua')
 
 -- hdiff's own entries, which win over Neovim's: fixed file types for names Neovim detects
 -- by content, names Neovim selects only by full path or does not know, and names whose
@@ -60,7 +60,7 @@ local HDIFF_ENTRIES = {
   },
 }
 
-local NVIM_TREESITTER = 'vendor/nvim-treesitter'
+local NVIM_TREESITTER = starter.NVIM_TREESITTER
 local OUTPUT = 'src/languages'
 
 -- Predicates the `tree-sitter` crate evaluates, and the `#lua-match?` forms it reads as
@@ -76,6 +76,10 @@ local STANDARD_PREDICATES = {
   ['any-not-match?'] = true,
   ['any-of?'] = true,
   ['not-any-of?'] = true,
+}
+-- Directives that only attach Neovim metadata (priority, conceal, URLs); hdiff reads no
+-- query metadata, so they are removed and their patterns kept.
+local METADATA_DIRECTIVES = {
   ['set!'] = true,
 }
 local LUA_MATCHES = {
@@ -97,15 +101,7 @@ local function note(line)
   table.insert(report, line)
 end
 
--- Running commands
-
-local function run(command)
-  local result = vim.system(command, { text = true }):wait()
-  if result.code ~= 0 then
-    error(table.concat(command, ' ') .. ' failed:\n' .. result.stderr)
-  end
-  return vim.trim(result.stdout)
-end
+-- Files
 
 local function read(path)
   local file = assert(io.open(path, 'rb'))
@@ -427,6 +423,10 @@ local function rewrite_predicate(node, text)
   local identifier = predicate_identifier(node)
   local name = vim.treesitter.get_node_text(identifier, text)
     .. vim.treesitter.get_node_text(node:field('type')[1], text)
+  if METADATA_DIRECTIVES[name] then
+    return { { node, '' } }
+  end
+
   local translated = LUA_MATCHES[name]
   if translated then
     local edits = { { identifier, translated:sub(1, -2) } }
@@ -538,58 +538,66 @@ local function translate_query(language, inherited)
   return table.concat(sections, '\n\n')
 end
 
--- Grammar submodules
+-- Grammar crates
 
--- Moves the submodule at `directory` to `revision`, adding it first when it is missing.
-local function pin_submodule(url, directory, revision)
-  if vim.uv.fs_stat(directory .. '/.git') == nil then
-    run({ 'git', 'submodule', 'add', url, directory })
-    run({
-      'git',
-      'config',
-      '-f',
-      '.gitmodules',
-      'submodule.' .. directory .. '.shallow',
-      'true',
-    })
-    note(('added submodule %s'):format(directory))
-  end
-
-  local current = run({ 'git', '-C', directory, 'rev-parse', 'HEAD' })
-  if current ~= revision then
-    run({ 'git', '-C', directory, 'fetch', '--depth', '1', 'origin', revision })
-    run({ 'git', '-C', directory, 'checkout', '--quiet', revision })
-    note(
-      ('moved %s from %s to %s'):format(directory, current:sub(1, 7), revision:sub(1, 7))
-    )
-  end
-end
-
-local function manifest_field(directory, field)
-  return read(directory .. '/Cargo.toml'):match('\n' .. field .. '%s*=%s*"([^"]*)"')
-end
-
--- The starter grammar `name`, pinned and described, or nil when hdiff cannot compile it.
-local function grammar(name, parsers, filetypes)
-  local parser = parsers[name]
-  if not parser then
-    note(('grammar %s: not in nvim-treesitter'):format(name))
+local function read_if_present(path)
+  if vim.uv.fs_stat(path) == nil then
     return nil
   end
-  local install = parser.install_info
-  if install.generate then
-    note(('grammar %s: commits no generated parser; scanner only'):format(name))
-    return nil
+  return read(path)
+end
+
+local function manifest_field(manifest, field)
+  return manifest:match('\n' .. field .. '%s*=%s*"([^"]*)"')
+end
+
+-- Whether the manifest's regular dependencies name `tree-sitter` itself: such bindings
+-- carry their own Tree-sitter runtime, which cannot link beside hdiff's.
+local function binds_own_runtime(manifest)
+  local dependencies = (manifest .. '\n['):match('\n%[dependencies%]\n(.-)\n%[') or ''
+  for line in vim.gsplit(dependencies, '\n') do
+    if line:match('^tree%-sitter%s*=') and not line:match('optional%s*=%s*true') then
+      return true
+    end
+  end
+  return false
+end
+
+-- The constant the bindings export for grammar `name`: `LANGUAGE_<NAME>` in a crate
+-- holding several grammars, otherwise `LANGUAGE`; nil when they export neither.
+local function language_constant(bindings, name)
+  local candidates = { 'LANGUAGE_' .. name:upper(), 'LANGUAGE' }
+  for _, constant in ipairs(candidates) do
+    if bindings:find('pub const ' .. constant .. ':', 1, true) then
+      return constant
+    end
+  end
+  return nil
+end
+
+-- The starter grammar at `source`, described, or nil when hdiff cannot compile it.
+local function grammar(source, filetypes)
+  local name, directory = source.name, source.directory
+  if vim.fn.glob(directory .. '/*') == '' then
+    error(('%s is empty; run src/languages/fetch.lua first'):format(directory))
   end
 
-  local repository = install.url:match('([^/]+)$')
-  local directory = 'vendor/' .. repository
-  pin_submodule(install.url, directory, install.revision)
-  local crate = manifest_field(directory, 'name')
-  if not crate then
+  local manifest = read_if_present(directory .. '/Cargo.toml')
+  if not manifest then
     note(('grammar %s: %s has no Cargo manifest; scanner only'):format(name, directory))
     return nil
   end
+  if binds_own_runtime(manifest) then
+    note(('grammar %s: %s depends on tree-sitter; scanner only'):format(name, directory))
+    return nil
+  end
+  local bindings = read_if_present(directory .. '/bindings/rust/lib.rs') or ''
+  local constant = language_constant(bindings, name)
+  if not constant then
+    note(('grammar %s: %s exports no LANGUAGE; scanner only'):format(name, directory))
+    return nil
+  end
+  local crate = manifest_field(manifest, 'name')
   if not read('Cargo.toml'):find('path = "' .. directory .. '"', 1, true) then
     note(('grammar %s: run `cargo add --path %s`'):format(name, directory))
   end
@@ -602,10 +610,10 @@ local function grammar(name, parsers, filetypes)
   end
   return {
     name = name,
-    crate = crate,
+    language = ('%s::%s'):format((crate:gsub('-', '_')), constant),
     directory = directory,
-    revision = install.revision,
-    license = manifest_field(directory, 'license') or 'unknown',
+    revision = source.install.revision,
+    license = manifest_field(manifest, 'license') or 'unknown',
     file_types = selected,
     query = translate_query(name, false),
   }
@@ -613,11 +621,11 @@ end
 
 -- Output
 
-local function header(neovim, nvim_treesitter)
+local function header(neovim)
   return (
-    '// @generated by src/languages/generate.lua from Neovim %s and nvim-treesitter %s;\n'
+    '// @generated by src/languages/generate.lua from Neovim %s and vendor/nvim-treesitter;\n'
     .. '// do not edit.\n'
-  ):format(neovim, nvim_treesitter:sub(1, 12))
+  ):format(neovim)
 end
 
 local function rust_string(text)
@@ -680,7 +688,7 @@ local function grammar_entry(compiled)
     '    Grammar {',
     ('        name: %s,'):format(rust_string(compiled.name)),
     ('        file_types: &[%s],'):format(table.concat(file_types, ', ')),
-    ('        language: || %s::LANGUAGE.into(),'):format(compiled.crate:gsub('-', '_')),
+    ('        language: || %s.into(),'):format(compiled.language),
     ('        highlights: include_str!("queries/%s.scm"),'):format(compiled.name),
     '    },',
   }, '\n')
@@ -699,21 +707,19 @@ local function grammars_source(compiled, preamble)
     .. '\n];\n'
 end
 
-local function query_source(compiled, nvim_treesitter)
+local function query_source(compiled)
   return (
-    '; @generated by src/languages/generate.lua from nvim-treesitter %s\n'
+    '; @generated by src/languages/generate.lua from vendor/nvim-treesitter\n'
     .. '; runtime/queries/%s/highlights.scm (Apache-2.0); do not edit.\n\n%s\n'
-  ):format(nvim_treesitter:sub(1, 12), compiled.name, compiled.query)
+  ):format(compiled.name, compiled.query)
 end
 
 local function main()
   vim.opt.runtimepath:prepend(NVIM_TREESITTER)
   dofile(NVIM_TREESITTER .. '/plugin/filetypes.lua')
-  local parsers = dofile(NVIM_TREESITTER .. '/lua/nvim-treesitter/parsers.lua')
-  local nvim_treesitter = run({ 'git', '-C', NVIM_TREESITTER, 'rev-parse', 'HEAD' })
   local version = vim.version()
   local neovim = ('v%d.%d.%d'):format(version.major, version.minor, version.patch)
-  local preamble = header(neovim, nvim_treesitter)
+  local preamble = header(neovim)
 
   local resolved = file_types()
   local all_file_types = {}
@@ -726,8 +732,8 @@ local function main()
     all_file_types[pattern.file_type] = true
   end
   local compiled = {}
-  for _, name in ipairs(STARTER) do
-    table.insert(compiled, grammar(name, parsers, sorted_keys(all_file_types)))
+  for _, source in ipairs(starter.sources(note)) do
+    table.insert(compiled, grammar(source, sorted_keys(all_file_types)))
   end
 
   vim.fn.mkdir(OUTPUT .. '/queries', 'p')
@@ -736,7 +742,7 @@ local function main()
   for _, entry in ipairs(compiled) do
     write(
       ('%s/queries/%s.scm'):format(OUTPUT, entry.name),
-      query_source(entry, nvim_treesitter)
+      query_source(entry)
     )
   end
   print(table.concat(report, '\n'))
