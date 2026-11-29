@@ -153,7 +153,7 @@ implementation remains unapproved.
      dynamic file list and `Tab` behavior. Fixed start-up costs are measured early
      against the 4 ms budget.
    - [x] Measurement drivers for the three loading [targets](performance.md#targets).
-   - [ ] The Tree-sitter second pass with compiled-in grammars, in this order:
+   - [x] The Tree-sitter second pass with compiled-in grammars, in this order:
      - [x] The second-pass decisions written into the [architecture](architecture.md)
        and [performance](performance.md) specs.
      - [x] The `vendor/nvim-treesitter/` submodule, the Neovim generator, and its first
@@ -167,9 +167,10 @@ implementation remains unapproved.
        per batch: 39 grammars compiled in; clean release build on a Mac worker 24.4 s
        to 40.2 s and binary 4.12 MB to 88.00 MB across four batches. The rest stay
        scanner-only per [technology direction](architecture.md#technology-direction).
-     - [ ] `first-frame` and `loading` within targets with the pass on; a diagnostic
+     - [x] `first-frame` and `loading` within targets with the pass on; a diagnostic
        for hunk-to-restyle latency; Kubernetes retired instructions for the first pass
-       unchanged.
+       unchanged. Results in
+       [Tree-sitter second pass](performance.md#tree-sitter-second-pass).
    - [x] The remaining mainstream language tables, in batches.
 
    Human check: open TOML, Markdown, and JSON changes and verify syntax detail remains

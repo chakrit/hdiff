@@ -419,6 +419,40 @@ result file.
 Quiet-machine wall-clock runs confirm milestone progress; routine optimization acceptance
 does not depend on precise wall-clock measurement.
 
+### Tree-sitter second pass
+
+With 39 grammars compiled in, `bench/fixtures.sh` on `GZ44` at `e885a33`
+(`20261129T081428Z-e885a33-96354`), worst case across the fixtures and the 1,024-hunk
+workload:
+
+| Measurement         | Worst    | Target |
+|---------------------|----------|--------|
+| `first-frame`       | 0.762 ms | 4 ms   |
+| `loading` keys      | 0.266 ms | 1 ms   |
+| `loading` updates   | 0.241 ms | 4 ms   |
+| `loading` restyles  | 91.2 ms  | none   |
+
+A restyle waits at least 32.6 ms: the first hunk of each language pays for loading its
+grammar's parser and query. On the 1,024-hunk Rust workload the 3,072 restyles take
+32.6–45.7 ms, median 41.2 ms; the mixed-language fixture adds about 20–30 ms per new
+grammar.
+
+`bench/kubernetes.sh` comparing `e885a33` against `1eb309b`, the last commit before the
+second pass, on `GZ44` (run
+`20261129T081601Z-1eb309b84f2311c5d87ec12d14b9a608929b2a7c-98972`). The `prepare`
+driver runs the first pass only. Savings are baseline minus candidate, with their paired
+dispersion:
+
+| Range | Instructions saved     | Cycles saved          | Peak memory saved    |
+|-------|------------------------|-----------------------|----------------------|
+| 7/8   | 74.2 M (± 21.1 M)      | −138.0 M (± 90.9 M)   | −0.88 MB (± 0.46 MB) |
+| 6/8   | 70.2 M (± 22.3 M)      | −156.6 M (± 4.0 M)    | −1.45 MB (± 0.73 MB) |
+| 4/8   | 63.8 M (± 24.2 M)      | −23.2 M (± 58.1 M)    | −2.73 MB (± 0.54 MB) |
+
+First-pass retired instructions fell by 0.08–0.12%. The runner's verdict is `regressed`
+in every range: peak memory grew by 0.9–2.7 MB of about 2.2–3.3 GB, and cycles by
+0.8–0.9% in the 7/8 and 6/8 ranges.
+
 ## Representative corpus
 
 Performance measurements use a local checkout of `kubernetes/kubernetes` at a pinned
