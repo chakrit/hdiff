@@ -10,15 +10,20 @@ local NAMES = {
   'c_sharp',
   'cpp',
   'css',
+  'fsharp',
   'go',
   'html',
   'java',
   'javascript',
   'json',
+  'markdown',
+  'ocaml',
+  'php',
   'python',
   'ruby',
   'rust',
   'scala',
+  'xml',
 }
 
 -- Each starter grammar nvim-treesitter carries with a committed parser: its name, its

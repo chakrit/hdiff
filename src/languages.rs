@@ -119,17 +119,22 @@ mod tests {
             "cpp",
             "cs",
             "css",
+            "fsharp",
             "go",
             "html",
             "java",
             "javascript",
             "javascriptreact",
             "json",
+            "markdown",
+            "ocaml",
+            "php",
             "python",
             "ruby",
             "rust",
             "scala",
             "sh",
+            "xml",
         ];
 
         let missing: Vec<_> = starter

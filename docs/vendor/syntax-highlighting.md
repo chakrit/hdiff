@@ -133,6 +133,31 @@ Verdict: **GO**, on the same conditions as the Go grammar above.
 - **Not verified:** generated parser tables line by line, `unsafe` soundness, and tag
   signatures.
 
+### Starter grammars, batch B
+
+Audit date: 2026-11-29, by the batch A method. Covers fsharp, markdown (`tree-sitter-md`),
+ocaml, php and xml, the crates that hold several grammars; hdiff selects one through
+its `LANGUAGE_<NAME>` constant (markdown's block grammar through `LANGUAGE`). `Cargo.lock`
+gained only these 5 path crates. Verdict: **GO**, on the same conditions.
+
+- **Provenance:** ocaml and php are in the `tree-sitter` organization, markdown and xml
+  in `tree-sitter-grammars`, and fsharp in `ionide`, the F# tooling organization. Each
+  pinned commit is the tip of the default branch or an ancestor of it.
+- **Build path:** each build script compiles only its grammars' `parser.c` and scanner
+  files (and a shared `common/` header) through cc, plus `rerun-if-changed` and query
+  `cfg` lines and the WASM-only branch. markdown's file-reading `benchmark` is a `[[bin]]`
+  behind its `parser` feature, which Cargo never builds for a dependency. fsharp's own
+  submodules hold examples only and are not initialized.
+- **Compiled C:** every generated parser includes only `tree_sitter/parser.h` and calls
+  no libc function from the capability list; the scanners and shared headers matched
+  none of the capability patterns.
+- **Binaries:** none; php's one opaque file is `test/corpus/string.txt`, test data.
+- **Published crates:** checksums matched the index. fsharp, markdown and php match
+  their submodule file for file. ocaml differs only in `common/scanner.h`, a
+  nested-comment depth fix, and xml in its generated parsers, ABI-15 headers and
+  `xml/src/scanner.c` array clean-up fixes.
+- **Advisories:** OSV returned none for the 5 crate versions.
+
 ## Sources
 
 - [Tree-sitter Rust bindings](https://github.com/tree-sitter/tree-sitter/tree/master/lib/binding_rust)
