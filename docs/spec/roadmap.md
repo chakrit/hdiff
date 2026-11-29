@@ -17,9 +17,8 @@ Track project tasks in this repository's Markdown. This roadmap owns the backlog
 - Vertical movement, file rotation and its shifted inverse, resize redraw, unified /
   vertical / stacked layout cycling, aligned change rows, character detail, adjustable
   context, and synchronized bounded horizontal movement.
-- Tree-sitter syntax highlighting with textual fallback and eager preparation for the
-  complete document; preparation measurement, profiling, and reproducible comparisons.
-  Raw optimization results and provenance are in `.ace/bench/kubernetes/`.
+- Preparation measurement, profiling, and reproducible comparisons. Raw optimization
+  results and provenance are in `.ace/bench/kubernetes/` in gz44's checkout.
 - User-level Git diff-pager installation with configuration backup, `--help`, and
   `--version`.
 - Silent zero-byte viewer input and producer-independent surrounding text, including
@@ -73,16 +72,16 @@ Track project tasks in this repository's Markdown. This roadmap owns the backlog
 
 Automated checks (formatting, Clippy, `cargo test --locked` including the `live` target)
 and human terminal checks passed for every delivered slice. Historical delivery plans
-and verification records are preserved in `.ace/spec-cleanup-roadmap-before.md` and in
-Git history.
+and verification records are preserved in `.ace/spec-cleanup-roadmap-before.md` in
+gz44's checkout and in Git history.
 
 ## Preparation optimization
 
-The performance pass (product slice 2) replaces eager preparation with streamed loading
+The performance pass (product slice 2) replaced eager preparation with streamed loading
 and hdiff's own highlighter, per the
-[preparation boundary](performance.md#preparation-boundary) and the build order under
-product slice 2. Each slice requires its specification amendment, tests, verification,
-audit, and commit under the [performance contract](performance.md).
+[preparation boundary](performance.md#preparation-boundary). The remaining steps are in
+the build order under product slice 2. Each slice requires its specification amendment,
+tests, verification, audit, and commit under the [performance contract](performance.md).
 
 ## Deferred work
 

@@ -405,9 +405,8 @@ separate verification record. The shared result log receives summaries only afte
 entire run succeeds; a failed multi-range run retains completed ranges in its own raw
 result file.
 
-The one-second target is user-visible preparation latency. Quiet-machine wall-clock runs
-confirm milestone progress and the final target; routine optimization acceptance does not
-depend on precise wall-clock measurement.
+Quiet-machine wall-clock runs confirm milestone progress; routine optimization acceptance
+does not depend on precise wall-clock measurement.
 
 ## Representative corpus
 

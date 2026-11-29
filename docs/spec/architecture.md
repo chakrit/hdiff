@@ -590,9 +590,10 @@ text.
 Safe rendering is the single source of
 display rows: each rendered record row retains its kind, hunk and record address, and its
 sanitized payload with the cells it covers. Page rows and their scroll extents derive
-geometry and navigation offsets from those rows without syntax state. Preparation computes
-syntax and character-detail spans before the terminal loop begins, then the terminal
-renders only the prepared active viewport. Additions use the new path's language and
+geometry and navigation offsets from those rows without syntax state. The scanner styles
+each line as it arrives and character detail follows at the end of its hunk, per the
+[preparation boundary](performance.md#preparation-boundary); the terminal renders only the
+prepared active viewport. Additions use the new path's language and
 deletions use the old path's language; context records remain textual when the paths
 select different languages. Headers, metadata, no-newline markers, and diff markers remain
 textual.
@@ -655,7 +656,7 @@ frame adopts the size it is drawn at before it draws, so a key that arrives befo
 resize event still draws a full frame, and a resize event that arrives after the size
 changed again moves nothing.
 
-### Eager prepared rendering
+### Prepared rendering
 
 The preparation boundary, ownership, observation policy, and performance requirements
 are defined in [performance.md](performance.md#preparation-boundary).
