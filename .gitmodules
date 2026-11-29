@@ -79,3 +79,39 @@
 	path = vendor/tree-sitter-xml
 	url = https://github.com/tree-sitter-grammars/tree-sitter-xml
 	shallow = true
+[submodule "vendor/tree-sitter-cuda"]
+	path = vendor/tree-sitter-cuda
+	url = https://github.com/tree-sitter-grammars/tree-sitter-cuda
+	shallow = true
+[submodule "vendor/tree-sitter-haskell"]
+	path = vendor/tree-sitter-haskell
+	url = https://github.com/tree-sitter-grammars/tree-sitter-haskell
+	shallow = true
+[submodule "vendor/tree-sitter-hcl"]
+	path = vendor/tree-sitter-hcl
+	url = https://github.com/tree-sitter-grammars/tree-sitter-hcl
+	shallow = true
+[submodule "vendor/tree-sitter-lua"]
+	path = vendor/tree-sitter-lua
+	url = https://github.com/tree-sitter-grammars/tree-sitter-lua
+	shallow = true
+[submodule "vendor/tree-sitter-objc"]
+	path = vendor/tree-sitter-objc
+	url = https://github.com/tree-sitter-grammars/tree-sitter-objc
+	shallow = true
+[submodule "vendor/tree-sitter-svelte"]
+	path = vendor/tree-sitter-svelte
+	url = https://github.com/tree-sitter-grammars/tree-sitter-svelte
+	shallow = true
+[submodule "vendor/tree-sitter-toml"]
+	path = vendor/tree-sitter-toml
+	url = https://github.com/tree-sitter-grammars/tree-sitter-toml
+	shallow = true
+[submodule "vendor/tree-sitter-yaml"]
+	path = vendor/tree-sitter-yaml
+	url = https://github.com/tree-sitter-grammars/tree-sitter-yaml
+	shallow = true
+[submodule "vendor/tree-sitter-zig"]
+	path = vendor/tree-sitter-zig
+	url = https://github.com/tree-sitter-grammars/tree-sitter-zig
+	shallow = true

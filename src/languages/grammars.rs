@@ -40,6 +40,13 @@ pub static GRAMMARS: &[Grammar] = &[
         language: || tree_sitter_css::LANGUAGE.into(),
         highlights: include_str!("queries/css.scm"),
     },
+    // vendor/tree-sitter-cuda at d58080a32775, MIT
+    Grammar {
+        name: "cuda",
+        file_types: &["cuda"],
+        language: || tree_sitter_cuda::LANGUAGE.into(),
+        highlights: include_str!("queries/cuda.scm"),
+    },
     // vendor/tree-sitter-fsharp at aefd0c8741bd, MIT
     Grammar {
         name: "fsharp",
@@ -53,6 +60,20 @@ pub static GRAMMARS: &[Grammar] = &[
         file_types: &["go"],
         language: || tree_sitter_go::LANGUAGE.into(),
         highlights: include_str!("queries/go.scm"),
+    },
+    // vendor/tree-sitter-haskell at 98aedbd2d694, MIT
+    Grammar {
+        name: "haskell",
+        file_types: &["haskell"],
+        language: || tree_sitter_haskell::LANGUAGE.into(),
+        highlights: include_str!("queries/haskell.scm"),
+    },
+    // vendor/tree-sitter-hcl at 64ad62785d44, Apache-2.0
+    Grammar {
+        name: "hcl",
+        file_types: &["hcl"],
+        language: || tree_sitter_hcl::LANGUAGE.into(),
+        highlights: include_str!("queries/hcl.scm"),
     },
     // vendor/tree-sitter-html at 73a3947324f6, MIT
     Grammar {
@@ -82,12 +103,26 @@ pub static GRAMMARS: &[Grammar] = &[
         language: || tree_sitter_json::LANGUAGE.into(),
         highlights: include_str!("queries/json.scm"),
     },
+    // vendor/tree-sitter-lua at 10fe0054734e, MIT
+    Grammar {
+        name: "lua",
+        file_types: &["lua"],
+        language: || tree_sitter_lua::LANGUAGE.into(),
+        highlights: include_str!("queries/lua.scm"),
+    },
     // vendor/tree-sitter-markdown at 41ff24a6c775, MIT
     Grammar {
         name: "markdown",
         file_types: &["markdown", "pandoc"],
         language: || tree_sitter_md::LANGUAGE.into(),
         highlights: include_str!("queries/markdown.scm"),
+    },
+    // vendor/tree-sitter-objc at 181a81b8f23a, MIT
+    Grammar {
+        name: "objc",
+        file_types: &["objc"],
+        language: || tree_sitter_objc::LANGUAGE.into(),
+        highlights: include_str!("queries/objc.scm"),
     },
     // vendor/tree-sitter-ocaml at 3b2e14e0697d, MIT
     Grammar {
@@ -131,11 +166,39 @@ pub static GRAMMARS: &[Grammar] = &[
         language: || tree_sitter_scala::LANGUAGE.into(),
         highlights: include_str!("queries/scala.scm"),
     },
+    // vendor/tree-sitter-svelte at ae5199db4775, MIT
+    Grammar {
+        name: "svelte",
+        file_types: &["svelte"],
+        language: || tree_sitter_svelte_ng::LANGUAGE.into(),
+        highlights: include_str!("queries/svelte.scm"),
+    },
+    // vendor/tree-sitter-toml at 64b56832c2cf, MIT
+    Grammar {
+        name: "toml",
+        file_types: &["toml"],
+        language: || tree_sitter_toml_ng::LANGUAGE.into(),
+        highlights: include_str!("queries/toml.scm"),
+    },
     // vendor/tree-sitter-xml at 5000ae8f22d1, MIT
     Grammar {
         name: "xml",
         file_types: &["svg", "xml", "xsd", "xslt"],
         language: || tree_sitter_xml::LANGUAGE_XML.into(),
         highlights: include_str!("queries/xml.scm"),
+    },
+    // vendor/tree-sitter-yaml at a1c4812a73ec, MIT
+    Grammar {
+        name: "yaml",
+        file_types: &["yaml"],
+        language: || tree_sitter_yaml::LANGUAGE.into(),
+        highlights: include_str!("queries/yaml.scm"),
+    },
+    // vendor/tree-sitter-zig at 6479aa13f32f, MIT
+    Grammar {
+        name: "zig",
+        file_types: &["zig"],
+        language: || tree_sitter_zig::LANGUAGE.into(),
+        highlights: include_str!("queries/zig.scm"),
     },
 ];

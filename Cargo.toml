@@ -14,20 +14,29 @@ tree-sitter-c = { version = "0.24.2", path = "vendor/tree-sitter-c" }
 tree-sitter-c-sharp = { version = "0.23.5", path = "vendor/tree-sitter-c-sharp" }
 tree-sitter-cpp = { version = "0.23.4", path = "vendor/tree-sitter-cpp" }
 tree-sitter-css = { version = "0.25.0", path = "vendor/tree-sitter-css" }
+tree-sitter-cuda = { version = "0.21.2", path = "vendor/tree-sitter-cuda" }
 tree-sitter-fsharp = { version = "0.3.12", path = "vendor/tree-sitter-fsharp" }
 tree-sitter-go = { version = "0.25.0", path = "vendor/tree-sitter-go" }
+tree-sitter-haskell = { version = "0.23.1", path = "vendor/tree-sitter-haskell" }
+tree-sitter-hcl = { version = "1.2.0", path = "vendor/tree-sitter-hcl" }
 tree-sitter-html = { version = "0.23.2", path = "vendor/tree-sitter-html" }
 tree-sitter-java = { version = "0.23.5", path = "vendor/tree-sitter-java" }
 tree-sitter-javascript = { version = "0.25.0", path = "vendor/tree-sitter-javascript" }
 tree-sitter-json = { version = "0.24.8", path = "vendor/tree-sitter-json" }
+tree-sitter-lua = { version = "0.5.0", path = "vendor/tree-sitter-lua" }
 tree-sitter-md = { version = "0.5.4", path = "vendor/tree-sitter-markdown" }
+tree-sitter-objc = { version = "3.0.2", path = "vendor/tree-sitter-objc" }
 tree-sitter-ocaml = { version = "0.26.0", path = "vendor/tree-sitter-ocaml" }
 tree-sitter-php = { version = "0.25.1", path = "vendor/tree-sitter-php" }
 tree-sitter-python = { version = "0.25.0", path = "vendor/tree-sitter-python" }
 tree-sitter-ruby = { version = "0.23.1", path = "vendor/tree-sitter-ruby" }
 tree-sitter-rust = { version = "0.24.2", path = "vendor/tree-sitter-rust" }
 tree-sitter-scala = { version = "0.26.3", path = "vendor/tree-sitter-scala" }
+tree-sitter-svelte-ng = { version = "1.0.2", path = "vendor/tree-sitter-svelte" }
+tree-sitter-toml-ng = { version = "0.7.0", path = "vendor/tree-sitter-toml" }
 tree-sitter-xml = { version = "0.7.0", path = "vendor/tree-sitter-xml" }
+tree-sitter-yaml = { version = "0.7.2", path = "vendor/tree-sitter-yaml" }
+tree-sitter-zig = { version = "1.1.2", path = "vendor/tree-sitter-zig" }
 unicode-segmentation = "=1.13.3"
 
 [dev-dependencies]

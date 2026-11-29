@@ -158,6 +158,29 @@ gained only these 5 path crates. Verdict: **GO**, on the same conditions.
   `xml/src/scanner.c` array clean-up fixes.
 - **Advisories:** OSV returned none for the 5 crate versions.
 
+### Starter grammars, batch C
+
+Audit date: 2026-11-29, by the batch A method. Covers cuda, haskell, hcl, lua, objc,
+svelte (`tree-sitter-svelte-ng`), toml (`tree-sitter-toml-ng`), yaml and zig, all in the
+`tree-sitter-grammars` organization, each pinned at the tip of its default branch.
+Verdict: **GO**, on the same conditions.
+
+- **Build path:** each build script compiles only its `src/` parser and scanner through
+  cc, plus `rerun-if-changed` and query `cfg` lines and the WASM-only branch.
+- **Compiled C:** generated parsers include only `tree_sitter/parser.h` and call no
+  listed libc function, including yaml's schema parsers; scanners matched no capability
+  pattern (haskell's `ctr_bracket_open` is a function name).
+- **Binaries:** hcl's `docs/` playground holds two WASM files and objc's Python bindings
+  two `.pyc` files; their build scripts read only `src/`.
+- **Published crates:** checksums matched the index. hcl 1.2.0 is not published on
+  crates.io, so its source was audited without a published comparison. The others match
+  their submodule except: cuda's crate also ships `node_modules/` files the submodule
+  lacks; haskell differs in generated files and a lookahead temporary in its scanner;
+  svelte in a bundled query; yaml in its parser and a scanner status enum and multi-line
+  string condition; zig in generated files, a build script that also compiles a scanner
+  when present, and bindings that no longer export bundled queries.
+- **Advisories:** OSV returned none for the 9 crate versions.
+
 ## Sources
 
 - [Tree-sitter Rust bindings](https://github.com/tree-sitter/tree-sitter/tree/master/lib/binding_rust)
